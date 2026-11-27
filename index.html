@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가스기능사 마스터</title>
+<script src="https://hongyul67-cpu.github.io/links/fixorder.js"></script>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --line:#e2e5ea; --tx:#1c2430; --dim:#6b7684;
+    --pri:#e0571b; --ok:#12a150; --no:#e5484d; --warn:#f5a524;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);
+       font:15px/1.7 "Pretendard","맑은 고딕",system-ui,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:16px 14px 90px}
+
+  header{display:flex;align-items:baseline;gap:10px;margin:6px 0 14px;flex-wrap:wrap}
+  header h1{font-size:20px;margin:0;font-weight:800}
+  header .sub{color:var(--dim);font-size:13px}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);
+       cursor:pointer;font-weight:700;font-size:14px;color:var(--dim)}
+  .tab.on{background:var(--pri);border-color:var(--pri);color:#fff}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+        padding:16px 18px;margin-bottom:12px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;
+       padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px;color:var(--tx)}
+  .btn-primary{background:var(--pri);border-color:var(--pri);color:#fff}
+  .btn-ghost{background:#f2f4f7}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .muted{color:var(--dim);font-size:13px}
+  .pill{display:inline-block;background:#eef1f5;border-radius:99px;padding:2px 10px;
+        font-size:12px;font-weight:700;color:var(--dim)}
+  .pill.ok{background:#eafaf1;color:#0a7a3c}
+  .kw{background:#eef4ff;color:#1d4ed8;border-radius:6px;padding:1px 6px;font-weight:700}
+
+  /* 챕터 고르기 */
+  .chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .chbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+         cursor:pointer;text-align:left;font:inherit;color:inherit;display:block;width:100%}
+  .chbox:hover{border-color:var(--pri)}
+  .chbox .n{font-size:12px;font-weight:800;color:var(--pri)}
+  .chbox .t{font-size:16px;font-weight:800;margin:2px 0 6px}
+  .bar{height:6px;background:#e8ebf0;border-radius:99px;overflow:hidden;margin-top:8px}
+  .bar > i{display:block;height:100%;background:var(--ok);width:0}
+
+  /* 개념 카드 */
+  .sec{margin:18px 0 8px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .sec .line{flex:1;height:1px;background:var(--line)}
+  .lead{color:#334;background:#f8fafc;border-left:3px solid var(--pri);
+        border-radius:0 8px 8px 0;padding:8px 12px;margin:0 0 10px;font-size:14px}
+  .body ul{margin:8px 0;padding-left:20px}
+  .body li{margin:3px 0}
+  .body p{margin:8px 0}
+  .body table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px;display:block;overflow-x:auto}
+  .body th,.body td{border:1px solid var(--line);padding:6px 9px;text-align:left;white-space:nowrap}
+  .body th{background:#f2f4f7;font-weight:700}
+  .tip{background:#fff8e6;border:1px solid #f1d99a;border-radius:10px;padding:9px 12px;
+       margin-top:10px;color:#6b5312;font-size:13.5px}
+  .tip b{color:#4a3a08}
+  .readbtn{margin-top:12px}
+  .card.read{border-color:#bfe6cd;background:#fbfffc}
+
+  .fig{margin:12px 0;text-align:center}
+  .fig svg{max-width:100%;height:auto}
+  .fig figcaption{color:var(--dim);font-size:12.5px;margin-top:4px}
+
+  /* 카드 그림 (figs.js · links/fig.js) */
+  .cfig{margin:4px 0 12px}
+  .cfig + .cfig{margin-top:14px}
+  .figbtn{margin:0 0 10px;font-size:13px;padding:6px 11px}
+
+  .navrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 0}
+
+  /* ── 게임 고르기 ───────────────────────────────────────── */
+  .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .gbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+        cursor:pointer;text-align:left;font:inherit;color:inherit;display:block;width:100%}
+  .gbox:hover{border-color:var(--pri)}
+  .gbox .ic{font-size:26px;line-height:1.2}
+  .gbox .t{font-size:16px;font-weight:800;margin:4px 0 2px}
+  .gprog{height:6px;background:#e8ebf0;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+  .gprog > i{display:block;height:100%;background:var(--pri);width:0;transition:width .3s}
+
+  /* 4지선다 */
+  .opts{display:grid;gap:7px;margin-top:10px}
+  .opt{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;
+       padding:10px 13px;cursor:pointer;font:inherit;font-size:14px;color:var(--tx)}
+  .opt:hover{border-color:var(--pri)}
+  .opt.ok{border-color:var(--ok);background:#eafaf1;font-weight:700}
+  .opt.no{border-color:var(--no);background:#fff1f1}
+  .opt.dim{opacity:.5}
+  .why{background:#f8fafc;border-left:3px solid var(--pri);border-radius:0 8px 8px 0;
+       padding:9px 12px;margin-top:11px;font-size:13.5px}
+  .why ul{margin:6px 0;padding-left:19px}
+
+  /* 약어 카드 뒤집기 */
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px;margin-top:10px}
+  .mcard{min-height:94px;border:1px solid var(--line);border-radius:12px;background:#eef1f5;
+         cursor:pointer;font:inherit;padding:7px;display:flex;align-items:center;justify-content:center;
+         text-align:center;line-height:1.32;color:var(--tx)}
+  .mcard i{font-style:normal;font-size:24px;color:#b6bec9}
+  .mcard.open{background:#f2f6ff;border-color:var(--pri)}
+  .mcard.open.k span{font-size:15px;font-weight:800;color:var(--pri)}
+  .mcard.open.v span{font-size:11.5px}
+  .mcard.done{background:#f3fbf6;border-color:#bfe6cd;cursor:default}
+  .mcard.done.k span{color:var(--ok)}
+
+  /* ── 가스기능사 마스터 전용 ───────────────────────────── */
+  .parthd{margin:20px 0 8px;font-size:14px;font-weight:800;color:var(--pri);letter-spacing:.02em}
+  .body ol{margin:8px 0;padding-left:22px}
+  .eq{display:inline-block;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:1px 7px;
+      font-family:"Cambria Math","Times New Roman",serif;margin:2px 0}
+
+  /* 게임 1 · 분류 */
+  .gasq{text-align:center;padding:18px 10px 6px}
+  .gasq .nm{font-size:26px;font-weight:800}
+  .gasq .fm{font-size:18px;color:var(--dim);margin-top:2px}
+  .bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+  .bin{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:14px 8px;
+       font:inherit;font-size:16px;font-weight:800;cursor:pointer;color:var(--tx)}
+  .bin:hover{border-color:var(--pri)}
+  .bin.ok{border-color:var(--ok);background:#eafaf1}
+  .bin.no{border-color:var(--no);background:#fff1f1}
+  .bin.dim{opacity:.45}
+
+  /* 게임 2 · 폭발범위 막대 */
+  .rng{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);
+       border-radius:10px;padding:8px 12px 10px;margin-top:7px;cursor:pointer;font:inherit;color:var(--tx)}
+  .rng:hover{border-color:var(--pri)}
+  .rng .lab{font-size:14px;font-weight:800}
+  .rng .track{position:relative;height:16px;background:#eef1f5;border-radius:99px;margin-top:6px}
+  .rng .track i{position:absolute;top:0;bottom:0;border-radius:99px;background:#fb923c}
+  .rng .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:2px}
+  .rng.ok{border-color:var(--ok);background:#eafaf1}
+  .rng.ok .track i{background:var(--ok)}
+  .rng.no{border-color:var(--no);background:#fff1f1}
+  .rng.dim{opacity:.45}
+
+  /* 게임 3 · 도색 짝 */
+  .mcard .sw{display:block;width:34px;height:34px;border-radius:50%;margin:0 auto 5px;border:2px solid #9aa3ae}
+  .mcard.open.c span{font-size:13px;font-weight:800}
+  .mcard.open.g span{font-size:13.5px;font-weight:800;color:var(--tx)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>🔥 가스기능사 마스터</h1>
+    <span class="sub" id="hdSub"></span>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" data-view="learn">📖 배우기</button>
+    <button class="tab" data-view="game">🎮 게임</button>
+    <button class="tab" data-view="board">📽️ 수업 슬라이드</button>
+  </div>
+
+  <div id="view"></div>
+</div>
+
+<!-- 배우기 자료 — 한 챕터에 한 파일. 교재를 그대로 옮기지 않고 다시 쓴 글입니다. -->
+<script>window.GAS_LEARN = [];</script>
+<script src="data/learn/p1c1.js"></script>
+<script src="data/learn/p1c2.js"></script>
+<script src="data/learn/p1c3.js"></script>
+<script src="data/learn/p2c1.js"></script>
+<script src="data/learn/p2c2.js"></script>
+<script src="data/learn/p2c3.js"></script>
+<script src="data/learn/p3c1.js"></script>
+<script src="data/learn/p3c2.js"></script>
+<script src="data/learn/p3c3.js"></script>
+<script src="data/learn/p3c4.js"></script>
+<script src="data/learn/yo.js"></script>
+<!-- 게임 자료 -->
+<script src="data/games.js"></script>
+<!-- 그림 — 그리는 도구(fig.js)는 links 의 공용 파일, 그림 모음(figs.js)은 이 저장소 것. lesson.js 보다 먼저 -->
+<script src="https://hongyul67-cpu.github.io/links/fig.js"></script>
+<script src="figs.js"></script>
+<!-- 전자칠판 원고 — 화면은 links 의 공용 board-pro.js 가 그립니다 -->
+<script src="lesson.js"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════
+   가스기능사 마스터 — 배우기 + 게임 + 수업 슬라이드
+   규약: https://github.com/hongyul67-cpu/links/blob/master/CONVENTIONS.md
+
+   📖 배우기 는 **정답을 다 보여 주는 단계**입니다. 시험이 아닙니다(규약 6).
+   🎮 게임 은 배운 것을 손으로 굴려 보는 단계입니다. 채점은 한 번만 합니다.
+   본격적인 문제 풀이는 짝 도구 「가스기능사 필기 CBT」가 맡습니다.
+
+   배우기·그림·슬라이드는 _작업/가스기능사 전사/build_master.py 가 조립합니다(여기서 고치지 않음).
+   진도는 표시만 하고 **다음 단계를 막지 않습니다**(잠금 없음).
+   ══════════════════════════════════════════════════════════════ */
+
+const CFG = { storeKey:'gas-craftsman-master_v1' };
+const CBT_URL = 'https://hongyul67-cpu.github.io/gas-craftsman-cbt/';
+
+const $  = s => document.querySelector(s);
+const el = h => { const d=document.createElement('div'); d.innerHTML=h.trim(); return d.firstElementChild; };
+const esc = s => String(s==null?'':s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+/* 섞기 — ?fix= 가 붙은 수업용 링크에서는 fixorder.js 가 Math.random 을 고정해
+   반 전체가 똑같은 순서를 보게 됩니다(규약 5). */
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; const t=a[i]; a[i]=a[j]; a[j]=t; } return a; };
+
+const ORDER = ['p1c1','p1c2','p1c3','p2c1','p2c2','p2c3','p3c1','p3c2','p3c3','p3c4','yo'];
+const PARTS = { 1:'PART 01 · 가스일반', 2:'PART 02 · 가스장치 및 기기', 3:'PART 03 · 가스 안전관리', 9:'시험 직전 정리' };
+const CH = (window.GAS_LEARN || []).slice().sort((a,b)=>ORDER.indexOf(a.c)-ORDER.indexOf(b.c));
+const partOf = ch => ch.c==='yo' ? 9 : ch.part;
+const chLabel = ch => ch.c==='yo' ? '요점정리' : `PART ${String(ch.part).padStart(2,'0')} · CHAPTER ${ch.c.slice(3)}`;
+const cards = ch => ch.secs.reduce((n,s)=>n+s.cards.length, 0);
+const cardId = (c,si,ci) => c + '-' + si + '-' + ci;
+
+const ST = load();
+function load(){
+  try{ return Object.assign({read:{}, best:{}}, JSON.parse(localStorage.getItem(CFG.storeKey)||'{}')); }
+  catch(e){ return {read:{}, best:{}}; }
+}
+function save(){ try{ localStorage.setItem(CFG.storeKey, JSON.stringify(ST)); }catch(e){} }
+function readCount(ch){
+  let n = 0;
+  ch.secs.forEach((s,si)=> s.cards.forEach((_,ci)=>{ if(ST.read[cardId(ch.c,si,ci)]) n++; }));
+  return n;
+}
+
+/* ── 그림 ↔ 카드 연결 ─────────────────────────────────────────
+   figs.js 의 그림마다 chap · page · cards(카드 제목)가 있다. 같은 제목 카드가 한 챕터에
+   여럿 있어(「배치기준」 등) **같은 챕터 + 같은 제목 + 쪽 번호가 가장 가까운 카드**에 붙인다.
+   제목이 조금 다르면(괄호·띄어쓰기) 괄호를 뗀 글자로 한 번 더 찾는다. 못 붙은 그림은 붙이지 않는다. */
+const CARD_LIST = [];
+CH.forEach(ch => ch.secs.forEach((s,si) => s.cards.forEach((c,ci) =>
+  CARD_LIST.push({ ch:ch.c, t:c.t, page:c.page, id:cardId(ch.c,si,ci) }))));
+const norm = t => String(t).replace(/\([^)]*\)/g,'').replace(/[\s·\-]/g,'');
+/* 그림 heading 이 책의 더 작은 소제목이라 카드 제목과 다른 것 — 카드 본문에 그 내용이 실제로 있는 것만 적는다(검수보고-마스터.md) */
+const FIG_ALIAS = {
+  'p3-cyl-medical':      ['용기의 도색 및 표시'],            /* 카드 본문 ㉡ 의료용 가스용기 표 */
+  'p3-protect-facility': ['제1종 보호시설'],                 /* 1종·2종을 한 그림에 — 쪽이 같은 앞 카드에 */
+  'p3-load-rule':        ['용기에 의한 가스 운반 등 기준']   /* 카드 본문 ⓓ 밸브가 서로 마주보지 않도록 · ⓕ 적재 및 하역 */
+};
+const FIG_LINK = (()=>{
+  const byCard = {}, miss = [];
+  if(!window.FIG || !window.FIGS) return { byCard, miss };
+  Object.keys(window.FIGS).forEach(k=>{
+    const f = window.FIGS[k];
+    let hit = 0;
+    (FIG_ALIAS[k] || f.cards || []).forEach(title=>{
+      let c = CARD_LIST.filter(x=>x.ch===f.chap && x.t===title);
+      if(!c.length) c = CARD_LIST.filter(x=>x.ch===f.chap && norm(x.t)===norm(title));
+      if(!c.length) return;
+      c.sort((a,b)=>Math.abs(a.page-f.page)-Math.abs(b.page-f.page));
+      (byCard[c[0].id] = byCard[c[0].id] || []).push(k);
+      hit++;
+    });
+    if(!hit) miss.push(k);
+  });
+  return { byCard, miss };
+})();
+window.__figLink = FIG_LINK;   /* 점검용(검수보고-마스터.md) */
+
+function cardFigs(id, shown){
+  return (FIG_LINK.byCard[id] || []).map(k => {
+    if(shown.has(k)) return `<button class="btn btn-ghost figbtn" type="button" onclick="FIG.zoom('${k}')">🖼️ 그림 보기 — ${esc(FIG.cap(k).split(' — ')[0])}</button>`;
+    shown.add(k);
+    return `<div class="cfig">${FIG.figure(k)}</div>`;
+  }).join('');
+}
+
+/* ── 챕터 고르기 ───────────────────────────────────────────── */
+function renderHome(v){
+  const total = CH.reduce((n,ch)=>n+cards(ch),0);
+  const done  = CH.reduce((n,ch)=>n+readCount(ch),0);
+  v.appendChild(el(`<div class="card">
+    <h3>무엇을 배우나요?</h3>
+    <div class="muted">가스기능사 필기 3과목(가스일반 · 가스장치 및 기기 · 가스 안전관리)을
+      ${CH.length}개 묶음, 개념 카드 ${total}장으로 정리했습니다.
+      여기는 <b>정답을 다 보여 주는 단계</b>라 외우려 하지 말고 한 번 훑어 읽으면 됩니다.
+      읽은 카드는 표시해 두면 어디까지 봤는지 알 수 있고, <b>안 읽어도 다음 챕터로 넘어갈 수 있습니다.</b>
+      한 바퀴 읽었으면 <b>🎮 게임</b> 으로 가서 손으로 굴려 보세요.</div>
+    <div class="row" style="margin-top:10px">
+      <span class="pill ${done===total&&total?'ok':''}">읽은 카드 ${done} / ${total}</span>
+      <button class="btn btn-ghost" id="clrRead">진도 지우기</button>
+    </div>
+  </div>`));
+  $('#clrRead').onclick = ()=>{ ST.read = {}; save(); render('learn'); };
+
+  /* 짝 도구 — 문제를 풀려면 CBT 로 (두 도구가 서로를 가리킨다) */
+  v.appendChild(el(`<div class="card" style="border-color:#fdc9a8;background:#fff8f3">
+    <h3>✏️ 문제를 풀고 싶다면</h3>
+    <div class="muted">여기는 <b>개념을 익히는 곳</b>입니다. 기출 문제로 점검하려면 짝이 되는 도구에서
+      연습 8문항 · 종합시험 20문항 · CBT 실전 60문항을 풀 수 있습니다(🔒 수업 코드 필요).
+      계급(RP)은 두 도구가 같이 씁니다.</div>
+    <div class="row" style="margin-top:10px">
+      <a class="btn btn-primary" style="text-decoration:none" href="${CBT_URL}">가스기능사 필기 CBT 열기 →</a>
+    </div>
+  </div>`));
+
+  let part = null, grid = null;
+  CH.forEach(ch=>{
+    if(partOf(ch) !== part){
+      part = partOf(ch);
+      v.appendChild(el(`<div class="parthd">${esc(PARTS[part])}</div>`));
+      grid = el('<div class="chgrid"></div>');
+      v.appendChild(grid);
+    }
+    const n = cards(ch), r = readCount(ch);
+    const b = el(`<button class="chbox">
+        <div class="n">${esc(chLabel(ch))}</div>
+        <div class="t">${esc(ch.t)}</div>
+        <div class="muted">개념 ${n}장 · ${ch.secs.length}개 절 · 교재 ${esc(ch.pages)}쪽</div>
+        <div class="bar"><i style="width:${n?r/n*100:0}%"></i></div>
+        <div class="muted" style="margin-top:4px">${r} / ${n} 읽음</div>
+      </button>`);
+    b.onclick = ()=> openChapter(ch.c);
+    grid.appendChild(b);
+  });
+}
+
+/* ── 한 챕터 ───────────────────────────────────────────────── */
+function openChapter(c){
+  const v = $('#view'); v.innerHTML = '';
+  const ch = CH.find(x=>x.c===c);
+  const i  = CH.indexOf(ch);
+
+  v.appendChild(el(`<div class="card">
+    <div class="pill">${esc(chLabel(ch))} · 교재 ${esc(ch.pages)}쪽</div>
+    <h3 style="font-size:19px;margin-top:6px">${esc(ch.t)}</h3>
+    <div class="muted">${ch.lead || ''}</div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="toHome">🏠 처음으로</button>
+      <span class="pill" id="chDone"></span>
+    </div>
+  </div>`));
+  $('#toHome').onclick = ()=> render('learn');
+
+  const shown = new Set();   /* 이 챕터에서 이미 나온 그림 — 두 번째부터는 단추로만 */
+  ch.secs.forEach((s,si)=>{
+    v.appendChild(el(`<div class="sec"><span>${esc(s.t)}</span><span class="line"></span>
+      <span class="muted">개념 ${s.cards.length}장</span></div>`));
+    s.cards.forEach((c2,ci)=>{
+      const id = cardId(ch.c, si, ci);
+      const box = el(`<div class="card ${ST.read[id]?'read':''}" data-id="${id}">
+        <h3>${esc(c2.t)} <span class="muted" style="font-weight:400">· ${c2.page}쪽</span></h3>
+        ${c2.lead ? `<p class="lead">${c2.lead}</p>` : ''}
+        ${cardFigs(id, shown)}
+        <div class="body">${c2.body}</div>
+        ${c2.tip ? `<div class="tip">📎 ${c2.tip}</div>` : ''}
+        <div class="readbtn"><button class="btn btn-ghost">${ST.read[id]?'✅ 읽음':'읽었어요'}</button></div>
+      </div>`);
+      box.querySelector('.readbtn button').onclick = ()=>{
+        ST.read[id] = !ST.read[id]; save();
+        box.classList.toggle('read', !!ST.read[id]);
+        box.querySelector('.readbtn button').textContent = ST.read[id] ? '✅ 읽음' : '읽었어요';
+        markDone(ch);
+      };
+      v.appendChild(box);
+    });
+  });
+
+  /* 붙을 카드가 없는 이 챕터 그림(예: 유량계 — 카드로 옮겨지지 않은 쪽) — 버리지 않고 챕터 끝에 모아 보여 준다 */
+  const rest = FIG_LINK.miss.filter(k=>window.FIGS[k].chap===ch.c);
+  if(rest.length){
+    v.appendChild(el(`<div class="sec"><span>🖼️ 이 챕터의 그림 더 보기</span><span class="line"></span>
+      <span class="muted">${rest.length}장</span></div>`));
+    v.appendChild(el(`<div class="card">${rest.map(k=>`<div class="cfig">${FIG.figure(k)}</div>`).join('')}</div>`));
+  }
+
+  /* 앞뒤 챕터 — 진도와 상관없이 언제든 넘어갈 수 있습니다 */
+  v.appendChild(el(`<div class="card navrow">
+      ${i>0 ? `<button class="btn" id="prevCh">← 이전 · ${esc(CH[i-1].t)}</button>` : ''}
+      <button class="btn btn-ghost" id="toHome2">🏠 처음으로</button>
+      ${i<CH.length-1 ? `<button class="btn btn-primary" id="nextCh">다음 · ${esc(CH[i+1].t)} →</button>` : ''}
+    </div>`));
+  if($('#prevCh')) $('#prevCh').onclick = ()=> openChapter(CH[i-1].c);
+  if($('#nextCh')) $('#nextCh').onclick = ()=> openChapter(CH[i+1].c);
+  $('#toHome2').onclick = ()=> render('learn');
+
+  markDone(ch);
+  scrollTo(0,0);
+}
+function markDone(ch){
+  const p = $('#chDone'); if(!p) return;
+  const n = cards(ch), r = readCount(ch);
+  p.textContent = `읽은 카드 ${r} / ${n}`;
+  p.classList.toggle('ok', r===n && n>0);
+}
+
+/* ══ 게임 ═══════════════════════════════════════════════════════
+   세 가지 모두 같은 틀을 씁니다.
+     gameStart(g) 가 머리말·HUD·진행 막대를 깔고 → g.run(무대) 가 판을 벌이고
+     → 끝나면 gEnd(g, {...}) 가 계급 정산·배너·결과 제출을 맡습니다.
+   ⚠ 채점은 한 번만 합니다. 고른 뒤에는 보기를 다시 누를 수 없습니다(규약 6). */
+
+const GAMES = [
+  { id:'sort',  icon:'🔥', name:'가스 성질 분류', tag:'PART 01 가스의 기초',
+    desc:'가스 이름을 보고 1판은 가연성 · 조연성 · 불연성, 2판은 독성 · 비독성으로 나눕니다. 16문항.', run:runSort },
+  { id:'range', icon:'📊', name:'폭발범위 막대 맞히기', tag:'시험 직전 요점 · 폭발범위',
+    desc:'가스 이름을 보고 0~100[%] 막대 넷 중 그 가스의 폭발범위를 고릅니다. 10문항.', run:runRange },
+  { id:'color', icon:'🎨', name:'용기 도색 짝 맞추기', tag:'PART 03 고압가스 안전관리법',
+    desc:'가스 카드와 색 카드를 짝지어 뒤집습니다. 1판 공업용 8짝 → 2판 의료용 7짝.', run:runColor }
+];
+const gameOf = id => GAMES.find(g=>g.id===id);
+
+function renderGames(v){
+  v.appendChild(el(`<div class="card">
+    <h3>손으로 굴려 보기</h3>
+    <div class="muted">📖 배우기에서 읽은 것을 게임으로 확인합니다.
+      틀려도 괜찮습니다 — 왜 그런지 그 자리에서 알려 줍니다.
+      <b>고르고 나면 다시 고를 수 없으니</b> 한 번에 정해 주세요.
+      결과는 계급(RP)에 합산되고, 「가스기능사 필기 CBT」 도구와 점수를 같이 씁니다.</div>
+  </div>`));
+  const grid = el('<div class="ggrid"></div>');
+  GAMES.forEach(g=>{
+    const best = ST.best[g.id];
+    const b = el(`<button class="gbox">
+        <div class="ic">${g.icon}</div>
+        <div class="t">${esc(g.name)}</div>
+        <div class="muted">${esc(g.desc)}</div>
+        <div class="row" style="margin-top:9px">
+          <span class="pill">${esc(g.tag)}</span>
+          ${best!=null ? `<span class="pill ${best>=80?'ok':''}">최고 ${best}점</span>` : ''}
+        </div>
+      </button>`);
+    b.onclick = ()=> gameStart(g);
+    grid.appendChild(b);
+  });
+  v.appendChild(grid);
+}
+
+function gameStart(g){
+  const v = $('#view'); v.innerHTML = '';
+  if(window.FX) FX.reset();
+  v.appendChild(el(`<div class="card">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="pill">${esc(g.tag)}</div>
+        <h3 style="font-size:18px;margin:6px 0 0">${g.icon} ${esc(g.name)}</h3>
+      </div>
+      <button class="btn btn-ghost" id="gBack">← 뒤로</button>
+    </div>
+    <div id="gHud" style="margin-top:12px"></div>
+    <div class="gprog"><i id="gBar"></i></div>
+    <div class="muted" id="gStep">시작합니다</div>
+  </div>`));
+  $('#gBack').onclick = ()=> render('game');
+  if(window.FX) FX.hud($('#gHud'));
+  const stage = el('<div id="gStage"></div>');
+  v.appendChild(stage);
+  g.run(stage);
+  scrollTo(0,0);
+}
+function gProg(done, total, label){
+  const b = $('#gBar'); if(b) b.style.width = (total? done/total*100 : 0) + '%';
+  const s = $('#gStep'); if(s) s.textContent = label;
+}
+function gEnd(g, o){
+  const ok = o.ok, total = o.total, unit = o.unit || '문항';
+  const pct = o.pct!=null ? o.pct : (total ? Math.round(ok/total*100) : 0);
+  if(ST.best[g.id]==null || pct > ST.best[g.id]){ ST.best[g.id] = pct; save(); }
+
+  /* 마지막 문항 카드를 치운다 — 남겨 두면 「다음 →」 를 한 번 더 눌러 결과 카드가 겹쳐 쌓인다. */
+  $('#gStage').innerHTML = '';
+
+  const box = el(`<div class="card">
+    <h3>${g.icon} ${esc(g.name)} — 끝!</h3>
+    <div class="row" style="margin-top:6px">
+      <span class="pill ${pct>=80?'ok':''}">${esc(o.okLabel||'맞힘')} ${ok} / ${total} ${esc(unit)} · ${pct}점</span>
+    </div>
+    ${o.note ? `<div class="why">${o.note}</div>` : ''}
+    <div id="gRank" style="margin-top:12px"></div>
+    <div class="row" id="gBtns" style="margin-top:14px">
+      <button class="btn btn-primary" id="gAgain">다시 하기</button>
+      <button class="btn" id="gPick">← 뒤로</button>
+    </div>
+  </div>`);
+  $('#gStage').appendChild(box);
+  $('#gAgain').onclick = ()=> gameStart(g);
+  $('#gPick').onclick  = ()=> render('game');
+
+  /* 제출 버튼을 연출·계급보다 먼저 붙인다 — FX 오류에 버튼이 사라진 적이 있어서(PLAYBOOK 3) */
+  if(window.ResultCollector){
+    ResultCollector.attach($('#gBtns'),
+      ()=>({ score:pct, correct:ok, total:total, wrong:o.wrong||[], durationSec:Math.round((Date.now()-T0)/1000) }),
+      { mode:'가스기능사 — ' + g.name, extra:[g.tag] });
+  }
+  try{
+    const res = window.Rank ? Rank.award(pct, {mode:g.name}) : null;
+    if(res) $('#gRank').innerHTML = Rank.resultBox(res);
+  }catch(e){}
+  gProg(1,1,'끝났습니다');
+  try{
+    if(window.FX){
+      FX.banner({
+        icon: g.icon,
+        title: pct===100 ? '완벽합니다!' : (pct>=80 ? '잘했어요!' : (pct>=60 ? '통과!' : '한 번 더 해 볼까요')),
+        sub: `${ok} / ${total} ${unit} · <b>${pct}점</b>`,
+        stars: FX.starsFor(o.miss!=null ? o.miss : total-ok),
+        btn: '결과 보기 →'
+      });
+    }
+  }catch(e){}
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+}
+let T0 = Date.now();
+
+/* ── 게임 1 · 가스 성질 분류 ───────────────────────────────── */
+function runSort(stage){
+  T0 = Date.now();
+  const burn = shuffle(window.GAS_BURN||[]).slice(0, 10);
+  const toxT = shuffle((window.GAS_TOX||[]).filter(x=>x.tox)).slice(0, 4);
+  const toxF = shuffle((window.GAS_TOX||[]).filter(x=>!x.tox)).slice(0, 2);
+  const Q = burn.map(x=>({ round:1, x, bins:['가연성','조연성','불연성'], ans:x.k }))
+    .concat(shuffle(toxT.concat(toxF)).map(x=>({ round:2, x, bins:['독성가스','비독성가스'], ans:x.tox?'독성가스':'비독성가스' })));
+  if(Q.length < 10) return stage.appendChild(el('<div class="card">자료를 불러오지 못했습니다.</div>'));
+  let i = 0, ok = 0; const wrong = [];
+
+  function draw(){
+    if(i >= Q.length){
+      return gEnd(gameOf('sort'), { ok, total:Q.length, wrong,
+        note:'가연성은 <b>하한 10[%] 이하 또는 상한−하한 20[%] 이상</b>, 독성은 <b>허용농도 5,000[ppm] 이하</b>가 기준입니다. '
+           + '염소처럼 <b>조연성이면서 독성</b>인 가스도 있으니 두 기준은 따로 따집니다. 📖 배우기 PART 01 「가스의 기초」.' });
+    }
+    const q = Q[i];
+    gProg(i, Q.length, `${q.round}판 · ${i+1} / ${Q.length}문항 · 맞힘 ${ok}`);
+    stage.innerHTML = '';
+    stage.appendChild(el(`<div class="card">
+      <span class="pill">${q.round===1 ? '1판 · 타는 성질' : '2판 · 독성'}</span>
+      <div class="gasq"><div class="nm">${esc(q.x.n)}</div><div class="fm">${esc(q.x.f)}</div></div>
+      <div class="muted" style="text-align:center">${q.round===1 ? '이 가스는 어느 쪽일까요?' : '이 가스는 독성가스일까요?'}</div>
+      <div class="bins" id="sBins"></div>
+      <div id="sAfter"></div>
+    </div>`));
+    const btns = q.bins.map(b=>{
+      const x = el(`<button class="bin">${esc(b)}</button>`);
+      x.onclick = ()=> pick(x, b);
+      $('#sBins').appendChild(x);
+      return x;
+    });
+    function pick(x, b){
+      btns.forEach(y=>{ y.onclick = null; y.classList.add('dim'); });   /* 채점은 한 번만 */
+      const right = btns[q.bins.indexOf(q.ans)];
+      right.classList.remove('dim'); right.classList.add('ok');
+      if(b === q.ans){ ok++; if(window.FX) FX.ok(x, {color:'#fb923c'}); }
+      else { x.classList.remove('dim'); x.classList.add('no'); if(window.FX) FX.no(x);
+             wrong.push(`${q.x.n}→${b}(정답 ${q.ans})`); }
+      const why = q.round===1 ? GAS_BURN_WHY[q.ans]
+        : (q.x.tox ? '허용농도가 5,000[ppm] 이하라 독성가스입니다.' + (q.x.ppm!=null ? ` 허용농도 <b>${q.x.ppm}[ppm]</b>.` : '')
+                   : '독성가스(허용농도 5,000[ppm] 이하)에 들지 않는 비독성가스입니다.');
+      $('#sAfter').appendChild(el(`<div>
+        <div class="why"><b>${b===q.ans ? '맞았습니다' : '정답은 ' + esc(q.ans)}</b> — ${why}</div>
+        <div class="row" style="margin-top:12px"><button class="btn btn-primary" id="sNext">다음 →</button></div>
+      </div>`));
+      $('#sNext').onclick = ()=>{ i++; draw(); };
+      $('#sNext').focus();
+    }
+  }
+  draw();
+}
+
+/* ── 게임 2 · 폭발범위 막대 맞히기 ─────────────────────────── */
+function runRange(stage){
+  T0 = Date.now();
+  const ALL = window.GAS_RANGE || [];
+  const Q = shuffle(ALL).slice(0, 10);
+  if(Q.length < 10) return stage.appendChild(el('<div class="card">자료를 불러오지 못했습니다.</div>'));
+  let i = 0, ok = 0; const wrong = [];
+  const fmt = g => `${g.lo}~${g.hi}[%]`;
+  const bar = g => `<div class="track"><i style="left:${g.lo}%;width:${Math.max(g.hi-g.lo,0.8)}%"></i></div>
+    <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100[%]</span></div>`;
+
+  function draw(){
+    if(i >= Q.length){
+      return gEnd(gameOf('range'), { ok, total:Q.length, wrong,
+        note:'폭발범위가 가장 넓은 것은 <b>아세틸렌 2.5~81[%]</b>, 가장 좁은 것은 <b>브롬화메탄 13.5~14.5[%]</b>입니다. '
+           + '프로판·부탄처럼 <b>하한이 낮은</b> 가스는 조금만 새도 위험합니다. 📖 배우기 「시험 직전 요점」의 폭발범위 표.' });
+    }
+    const q = Q[i];
+    gProg(i, Q.length, `${i+1} / ${Q.length}문항 · 맞힘 ${ok}`);
+    const opts = shuffle([q].concat(shuffle(ALL.filter(x=>x!==q)).slice(0,3)));
+    stage.innerHTML = '';
+    stage.appendChild(el(`<div class="card">
+      <span class="pill">${i+1} / ${Q.length}</span>
+      <div class="gasq"><div class="nm">${esc(q.n)}</div><div class="fm">${esc(q.f)}</div></div>
+      <div class="muted" style="text-align:center">공기 중 폭발범위(하한~상한)는 어느 막대일까요?</div>
+      <div id="rOpts" style="margin-top:8px"></div>
+      <div id="rAfter"></div>
+    </div>`));
+    const btns = opts.map(o=>{
+      const b = el(`<button class="rng"><div class="lab">${fmt(o)}</div>${bar(o)}</button>`);
+      b.onclick = ()=> pick(b, o);
+      $('#rOpts').appendChild(b);
+      return b;
+    });
+    function pick(b, o){
+      btns.forEach(y=>{ y.onclick = null; y.classList.add('dim'); });
+      const right = btns[opts.indexOf(q)];
+      right.classList.remove('dim'); right.classList.add('ok');
+      if(o === q){ ok++; if(window.FX) FX.ok(b, {color:'#fb923c'}); }
+      else { b.classList.remove('dim'); b.classList.add('no'); if(window.FX) FX.no(b);
+             wrong.push(`${q.n} ${fmt(q)}→${fmt(o)}`); }
+      /* 해설 — 고른 다른 막대가 어느 가스인지도 알려 준다 */
+      const others = opts.filter(x=>x!==q).map(x=>`${esc(x.n)} ${fmt(x)}`).join(' · ');
+      $('#rAfter').appendChild(el(`<div>
+        <div class="why"><b>${o===q ? '맞았습니다' : '정답은 ' + fmt(q)}</b> — ${esc(q.n)}(${esc(q.f)})의 폭발범위는
+          <b>${fmt(q)}</b>, 범위의 폭은 ${Math.round((q.hi-q.lo)*100)/100}[%]입니다.<br>
+          <span class="muted">나머지 막대 : ${others}</span></div>
+        <div class="row" style="margin-top:12px"><button class="btn btn-primary" id="rNext">다음 →</button></div>
+      </div>`));
+      $('#rNext').onclick = ()=>{ i++; draw(); };
+      $('#rNext').focus();
+    }
+  }
+  draw();
+}
+
+/* ── 게임 3 · 용기 도색 짝 맞추기 ──────────────────────────── */
+function runColor(stage){
+  T0 = Date.now();
+  const ROUNDS = ['공업용','의료용'];
+  const D = window.GAS_COLOR || {};
+  if(!D['공업용'] || !D['의료용']) return stage.appendChild(el('<div class="card">자료를 불러오지 못했습니다.</div>'));
+  const PAIRS = ROUNDS.reduce((n,r)=>n+D[r].length, 0);
+  let ri = 0, matched = 0, tries = 0, open = [], lock = false, roundDone = 0;
+
+  function newRound(){
+    const R = ROUNDS[ri], set = D[R];
+    open = []; roundDone = 0;
+    stage.innerHTML = '';
+    stage.appendChild(el(`<div class="card">
+      <h3>${ri+1}판 · ${R} 용기 — 가스와 도색을 짝지으세요</h3>
+      <div class="muted">카드를 두 장씩 뒤집습니다. 가스 카드와 그 용기 색 카드가 만나면 짝입니다.
+        ${R==='의료용' ? '<b>의료용은 공업용과 색이 다릅니다</b>(산소 · 탄산가스 등).' : ''}</div>
+      <div class="mgrid" id="mGrid"></div>
+    </div>`));
+    const deck = [];
+    set.forEach((p,k)=>{ deck.push({p:k, side:'g', t:p.n}); deck.push({p:k, side:'c', t:p.c, hex:p.hex}); });
+    shuffle(deck).forEach(c=>{
+      const b = el(`<button class="mcard ${c.side}"><i>?</i></button>`);
+      b.onclick = ()=> hit(b, c, set);
+      c.btn = b;
+      $('#mGrid').appendChild(b);
+    });
+    prog();
+  }
+  function face(c){
+    c.btn.classList.add('open');
+    c.btn.innerHTML = c.side==='c'
+      ? `<span><b class="sw" style="background:${c.hex}"></b>${esc(c.t)}</span>`
+      : `<span>${esc(c.t)}</span>`;
+  }
+  function back(c){ c.btn.classList.remove('open'); c.btn.innerHTML = '<i>?</i>'; }
+  function prog(){ gProg(matched, PAIRS, `${ri+1}판 ${ROUNDS[ri]} · 짝 ${matched} / ${PAIRS} · 뒤집어 본 횟수 ${tries}`); }
+
+  function hit(b, c, set){
+    if(lock || b.classList.contains('done') || open.indexOf(c) >= 0) return;
+    face(c);
+    open.push(c);
+    if(open.length < 2) return;
+    tries++;
+    const a = open[0], z = open[1];
+    if(a.p === z.p && a.side !== z.side){
+      matched++; roundDone++;
+      a.btn.classList.add('done'); z.btn.classList.add('done');
+      a.btn.onclick = null; z.btn.onclick = null;
+      open = [];
+      if(window.FX) FX.ok(z.btn, {color:'#fb923c', n:12});
+      prog();
+      if(roundDone === set.length){
+        ri++;
+        if(ri >= ROUNDS.length){
+          const pct = Math.round(PAIRS / tries * 100);
+          return setTimeout(()=> gEnd(gameOf('color'), {
+            ok:PAIRS, total:tries, unit:'번 만에', okLabel:PAIRS + '짝을', pct, miss:tries-PAIRS,
+            note:'한 번도 헛뒤집지 않으면 ' + PAIRS + '번으로 끝납니다. 시험에 잘 나오는 것 — 공업용 <b>산소 녹색 · 수소 주황색 · 아세틸렌 황색 · LPG 밝은 회색</b>, '
+               + '의료용 <b>산소 백색</b>. 📖 배우기 PART 03 「용기의 도색 및 표시」.'
+          }), 480);
+        }
+        setTimeout(newRound, 650);
+      }
+    } else {
+      lock = true;
+      if(window.FX) FX.no(z.btn);
+      prog();
+      setTimeout(()=>{ back(a); back(z); open = []; lock = false; }, 820);
+    }
+  }
+  newRound();
+}
+
+/* ══ 전자칠판 수업 슬라이드 ════════════════════════════════════
+   원고는 lesson.js(window.LESSON · window.UNITS), 화면은 links 의 공용 board-pro.js 가 그립니다. */
+function renderBoard(v){
+  v.appendChild(el(`<div class="card">
+    <h3>📽️ 수업 슬라이드 (선생님용)</h3>
+    <div class="muted">전자칠판·빔프로젝터에 띄우는 화면입니다.
+      요점 → <b>발문</b> → 퀴즈 → 정답을 한 번에 한 단계씩 엽니다.
+      요점 속 <b>파란 빈칸</b>은 눌러야 답이 보이니 <b>먼저 물어보고</b> 여세요.
+      그림 속 답이 되는 이름표는 <b>?</b> 로 가려져 있습니다.
+      펜·형광펜·타이머·번호 뽑기·가리개가 화면 안에 붙어 있습니다.</div>
+  </div>`));
+  if(!window.BoardPro || !(window.LESSON||[]).length){
+    v.appendChild(el('<div class="card muted">수업자료를 불러오지 못했습니다. '
+      + 'lesson.js 와 공용 board-pro.js 가 붙어 있는지 확인하세요.</div>'));
+    return;
+  }
+  const U = window.UNITS || [];
+  v.appendChild(el(`<div class="card muted">단원 ${U.length}개 · 슬라이드 ${LESSON.length}장</div>`));
+  const b = el('<button class="btn btn-primary" style="width:100%;padding:14px;font-size:16px">'
+             + '📽️ 수업 슬라이드 열기 →</button>');
+  b.onclick = openBoard;
+  v.appendChild(b);
+}
+function openBoard(){
+  const ALL = window.LESSON || [], U = window.UNITS || [];
+  const menu = U.map(u=>({
+    icon:'📘', title:u.name, desc:'슬라이드 ' + u.idx.length + '장',
+    run:{ kind:'lesson', deck:u.idx.map(i=>ALL[i]) }
+  }));
+  menu.push({ icon:'📚', wide:true, title:'전체 이어서 (' + ALL.length + '장)',
+              desc:'가스일반부터 통합고시까지 교재 차례대로 진행합니다.',
+              run:{ kind:'lesson', deck:ALL } });
+  menu.push({ icon:'⬜', wide:true, title:'빈 칠판',
+              desc:'슬라이드 없이 판서만. 계통도나 계산을 직접 그려 설명할 때.',
+              run:{ kind:'blank' } });
+  BoardPro.open({
+    title:'📽️ 가스기능사 · 수업 슬라이드',
+    sub:'요점 → <b>발문</b> → 퀴즈 → 정답을 하나씩 엽니다. 화면 어디든 바로 판서됩니다.<br>'
+      + '요점 속 <b>파란 빈칸</b>은 눌러야 답이 보입니다.',
+    menu: menu
+  });
+}
+
+/* ── 화면 전환 ─────────────────────────────────────────────── */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick = ()=> render(t.dataset.view);
+});
+function render(view){
+  const v = $('#view'); v.innerHTML = '';
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.dataset.view===view));
+  if(view==='game')  return renderGames(v);
+  if(view==='board') return renderBoard(v);
+  if(!CH.length){
+    v.appendChild(el('<div class="card"><h3>내용을 불러오지 못했습니다</h3>'
+      + '<div class="muted">data/learn/ 의 챕터 파일을 확인해 주세요.</div></div>'));
+    return;
+  }
+  return renderHome(v);
+}
+
+$('#hdSub').textContent = CH.length
+  ? `배우기 ${CH.length}묶음 · 개념 ${CH.reduce((n,ch)=>n+cards(ch),0)}장 · 그림 ${Object.keys(window.FIGS||{}).length}장 · 게임 ${GAMES.length}종`
+    + ((window.LESSON||[]).length ? ` · 슬라이드 ${LESSON.length}장` : '')
+  : '내용을 불러오지 못했습니다';
+render('learn');
+</script>
+
+<!-- 공용 위젯 — 순서 그대로 두세요 (규약 1 · 3 · 3-1) -->
+<script src="https://hongyul67-cpu.github.io/links/collector.js"  data-tool="가스기능사"></script>
+<script src="https://hongyul67-cpu.github.io/links/fx.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/rank.js"       data-tool="가스기능사" data-pace="class"></script>
+<script src="https://hongyul67-cpu.github.io/links/board-pro.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/reset.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/backbar.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/chalk.js"></script>
+</body>
+</html>
