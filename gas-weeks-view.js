@@ -24,14 +24,23 @@
     + '#practice button.no{background:#fbe7e5;border-color:#b3392f;color:#8a241c;opacity:1}'
     + '.slide.wk .wk-ref,.slide.wk .wk-ex{overflow-x:auto}.slide.wk td,.slide.wk th{word-break:keep-all}'
     + '@media(max-width:820px){.slide.wk .hd-two{grid-template-columns:1fr!important}.slide.wk figure{width:auto!important}.slide.wk table{font-size:.86em}.slide.wk td,.slide.wk th{padding:.15rem .25rem}}'
+    + '.wk-swipe{display:none}@media screen and (max-width:760px){.slide.wk .wk-swipe.on{display:block;margin:.2rem 0;font-size:.85rem;color:#4a5f68}'
+    + '.slide.wk .wk-wide.wk-over{overflow-x:auto;padding-bottom:.3rem}.slide.wk .wk-wide.wk-over svg{width:var(--ww);max-width:none}}'
     + '@media print{#practice,.wk-links,.wk-sheets{display:none!important}}';
   document.head.append(css);
 
+  /* A4 폭으로 그린 그림은 폰 폭에 맞추면 글자가 6px 안팎이 된다 → 폰에서는 읽을 크기로 두고, 자리보다 넓으면 그림만 옆으로 밀어 본다 */
+  const wideFigs = s => s.querySelectorAll('figure').forEach(f => {
+    const g = f.querySelector('svg'), vb = g && g.viewBox.baseVal.width; if (!g || vb < 400) return;
+    const w = Math.round(vb * .914); f.classList.add('wk-wide'); f.style.setProperty('--ww', w + 'px');
+    const p = document.createElement('p'); p.className = 'wk-swipe'; p.textContent = '↔ 그림을 옆으로 밀어 끝까지 보세요.'; f.before(p);
+    new ResizeObserver(() => { if (f.clientWidth) { const o = f.clientWidth < w - 1; f.classList.toggle('wk-over', o); p.classList.toggle('on', o); } }).observe(f);
+  });
   const mk = (week, kind, x) => {
     const s = document.createElement('article'); s.className = 'slide wk'; s.hidden = true;
     const small = document.createElement('small'); small.textContent = x.h.split(' · ')[0] + (kind === 'demo' ? '' : ' · 설명');
     const h = document.createElement('h3'); h.textContent = x.h.split(' · ').slice(1).join(' · ');
-    s.append(small, h); s.insertAdjacentHTML('beforeend', x.html); s.dataset.week = week;
+    s.append(small, h); s.insertAdjacentHTML('beforeend', x.html); wideFigs(s); s.dataset.week = week;
     return s;
   };
   const orig = Array.from(box.querySelectorAll('article.slide'));
