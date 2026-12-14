@@ -929,6 +929,16 @@ window.GAS_SLIDES = window.GAS_SLIDES || [];
     var o = { u: s.u, t: s.cover ? '📘 ' + s.t + ' — 이번 시간에 볼 것' : s.t };
     if (s.pts) o.pts = s.pts.slice();
     if (s.ask) o.ask = s.ask;
+    if (s.t === '상태에 따른 분류') {
+      o.materials = [{label:'같은 물질의 기체·액체 행을 대조하는 활동',url:'https://hongyul67-cpu.github.io/gas-craftsman-cbt/property-table.html?slide=5#slides'}];
+    }
+    if (s.t === '압력계의 구분' || s.t === '압력계') {
+      if (s.t === '압력계의 구분') {
+        o.pts = (o.pts || []).concat('계기압은 대기압을, 절대압은 완전 진공을 0으로 삼습니다. 관찰표에는 값과 단위 옆에 무엇을 기준으로 읽었는지 적습니다.');
+      }
+      o.materials = [{label:'같은 계측 위치와 시각을 찾는 관찰 모형',url:'https://hongyul67-cpu.github.io/gas-craftsman-master/equipment-label.html?slide=5#slides'}];
+    }
+
     if (s.fig) {
       o.fig = s.fig;
       if (global.FIG && global.FIGS && global.FIGS[s.fig]) o.svg = global.FIG.svgOf(s.fig, { labels: false });
