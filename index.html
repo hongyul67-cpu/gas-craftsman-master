@@ -803,6 +803,14 @@ span.gi-veil{display:inline-block}
 .ps-root .gi-qlock{display:none!important}
 </style>
 <script src="https://hongyul67-cpu.github.io/links/board-pro.js"></script>
+<script>
+  // 공유한 활동지와 설명 장 주소에서는 교재의 해당 장부터 연다.
+  (() => {
+    const query = new URLSearchParams(location.search);
+    if (query.has('bp-order') || !(query.get('bp-sheet') || query.get('bp-slide'))) return;
+    if (window.BoardPro && window.LESSON?.length) openBoard();
+  })();
+</script>
 <script src="https://hongyul67-cpu.github.io/links/reset.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/backbar.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/chalk.js"></script>
