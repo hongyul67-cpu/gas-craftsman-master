@@ -181,7 +181,7 @@ window.GAS_FIGS_RAW = window.GAS_FIGS_RAW || [];
     '가연성과 독성은 따로 따진다 — 두 원이 겹치는 가스(CO · NH₃ · HCN · H₂S · C₂H₄O)는 둘 다',
     function () {
       var C = FIG.C, s = '';
-      s += T(240, 20, '독성가스 = 허용농도 5,000[ppm] 이하', { b: 1, size: 15 });
+      s += T(240, 20, '법령 열거 가스 또는 별도 독성 기준 해당', { b: 1, size: 15 });
       s += '<circle cx="185" cy="152" r="102" fill="' + C.orangeL + '" opacity="0.75" stroke="' + C.orange + '" stroke-width="2"/>';
       s += '<circle cx="295" cy="152" r="102" fill="' + C.purpleL + '" opacity="0.6" stroke="' + C.purple + '" stroke-width="2"/>';
       s += T(104, 52, '가연성', { b: 1, c: C.orange }) + T(376, 52, '독성', { b: 1, c: C.purple });
@@ -367,7 +367,7 @@ window.GAS_FIGS_RAW = window.GAS_FIGS_RAW || [];
       var nm = ['가연물', '산소\n공급원', '점화원'], col = [C.orange, C.blue, C.red], fl = [C.orangeL, C.blueL, C.redL];
       P.forEach(function (p, i) { s += FIG.circle(p[0], p[1], 36, { fill: fl[i], c: col[i], w: 2, label: nm[i], lc: col[i], size: 15, ans: true }); });
       s += T(366, 30, '하나라도 빼면 꺼진다', { b: 1, size: 15 });
-      var rows = [['제거 소화', '타는 물질을 없앤다', 0], ['질식 소화', '산소를 16[%] 이하로', 1], ['냉각 소화', '발화점 아래로 식힌다', 0], ['희석 소화', '농도를 연소 한계 아래로', 0]];
+      var rows = [['제거 소화', '타는 물질을 없앤다', 0], ['질식 소화', '교재 예시 16[%] 이하', 1], ['냉각 소화', '발화점 아래로 식힌다', 0], ['희석 소화', '농도를 연소 한계 아래로', 0]];
       rows.forEach(function (r, i) {
         var y = 50 + i * 54;
         s += FIG.box(276, y, 190, 48, { fill: '#fff', c: C.grayM, r: 8 });
@@ -818,11 +818,11 @@ window.GAS_FIGS_RAW = window.GAS_FIGS_RAW || [];
 
   add('p1-toxic-ppm', 'yo', 257, '주요 독성가스의 허용농도',
     ['주요 독성가스의 허용농도', '독성에 의한 분류'],
-    '주요 독성가스의 허용농도[ppm] — 숫자가 작을수록 더 독하다',
+    '수업 표의 ppm 예시 · 현장 적용값이 아님',
     function () {
       var C = FIG.C, s = '';
       var g = [['0.1', '포스겐 · 오존 · 불소 · 브롬'], ['0.3', '인화수소'], ['1', '염소'], ['3', '불화수소'], ['5', '염화수소 · 아황산가스'], ['10', '황화수소 · 시안화수소 · 벤젠'], ['20', '브롬화메탄'], ['25', '암모니아 · 일산화질소'], ['50', '산화에틸렌'], ['100', '염화메탄']];
-      s += T(240, 20, '허용농도가 낮을수록 독하다', { size: 15, b: 1 });
+      s += T(240, 20, '교재 표 읽기 · 단위 ppm', { size: 15, b: 1 });
       s += FIG.t(80, 42, '[ppm]', { size: 13, c: C.sub, a: 'e' });
       g.forEach(function (r, i) {
         var y = 62 + i * 22, v = parseFloat(r[0]), len = 14 + (Math.log(v) / Math.LN10 + 1) * 36;
@@ -831,7 +831,7 @@ window.GAS_FIGS_RAW = window.GAS_FIGS_RAW || [];
         s += FIG.t(222, y, r[1], { size: 14 });
       });
       s += FIG.box(24, 280, 432, 30, { fill: C.yellowL, c: C.orange, r: 8 });
-      s += T(240, 295, '허용농도 5,000[ppm] 이하 = 독성가스', { size: 14, b: 1, halo: false });
+      s += T(240, 295, '법령의 독성 분류와 작업장 노출기준은 다릅니다', { size: 14, b: 1, halo: false });
       return FIG.svg(480, 322, s);
     });
 
@@ -1850,8 +1850,8 @@ window.GAS_FIGS_RAW = window.GAS_FIGS_RAW || [];
       s += L(160, 150, 206, 150, { c: c.sub, w: 1, dash: '4 3' }) + L(170, 100, 206, 100, { c: c.sub, w: 1, dash: '4 3' });
       s += A(198, 102, 198, 148, { both: true, head: 7, w: 1.2, c: c.ink }) + T(208, 125, 'h', { a: 's', b: 1, size: 17 });
       s += FIG.box(250, 70, 216, 140, { fill: c.blueL, c: c.blue });
-      s += T(358, 100, 'P₂ = ρh + P₁', { b: 1, size: 21, c: c.blue, halo: false });
-      s += S(358, 130, '(압력 P = ρh)', { c: c.ink, halo: false }) + S(358, 156, 'ρ : 비중 · h : 높이 차', { c: c.ink, halo: false }) + S(358, 180, 'P₁ : 대기압 · P₂ : 측정압력', { c: c.ink, halo: false });
+      s += T(358, 100, 'P₂ = ρgh + P₁', { b: 1, size: 21, c: c.blue, halo: false });
+      s += S(358, 130, '(압력 차 ΔP = ρgh)', { c: c.ink, halo: false }) + S(358, 156, 'ρ 밀도 · g 중력가속도 · h 높이 차', { c: c.ink, halo: false }) + S(358, 180, 'P₁ : 대기압 · P₂ : 측정압력', { c: c.ink, halo: false });
       return FIG.svg(480, 240, s);
     });
 

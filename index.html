@@ -155,6 +155,7 @@
     <span class="sub" id="hdSub"></span>
   </header>
 
+  <aside style="font-size:14px;line-height:1.5;margin:.5rem 0 1rem">자격시험 교재의 분류와 수치로 연습합니다. 현장 작업이나 출입 판단에 쓰지 마세요. 적용할 최신 기준은 <a href="https://www.law.go.kr/LSW/lsInfoP.do?lsId=006285" target="_blank" rel="noopener">국가법령정보센터</a>와 <a href="https://www.kgs.or.kr/kgsmain/kgs/acde/view.do" target="_blank" rel="noopener">한국가스안전공사</a>에서 확인하세요.</aside>
   <div class="tabs">
     <a class="tab" href="https://hongyul67-cpu.github.io/gas-craftsman-cbt/property-table.html">1~3차시 · 가스 물성표와 비교 조건</a>
     <a class="tab" href="equipment-label.html">4~6차시 · 장치 기능과 안전 표시</a>
@@ -523,7 +524,7 @@ function runSort(stage){
   function draw(){
     if(i >= Q.length){
       return gEnd(gameOf('sort'), { ok, total:Q.length, wrong,
-        note:'가연성은 <b>하한 10[%] 이하 또는 상한−하한 20[%] 이상</b>, 독성은 <b>허용농도 5,000[ppm] 이하</b>가 기준입니다. '
+        note:'시행규칙의 열거 항목을 먼저 봅니다. 그 밖의 해당 가스에 대한 법령상 독성 기준과 작업장 노출기준은 다릅니다. '
            + '염소처럼 <b>조연성이면서 독성</b>인 가스도 있으니 두 기준은 따로 따집니다. 📖 배우기 PART 01 「가스의 기초」.' });
     }
     const q = Q[i];
@@ -532,7 +533,7 @@ function runSort(stage){
     stage.appendChild(el(`<div class="card">
       <span class="pill">${q.round===1 ? '1판 · 타는 성질' : '2판 · 독성'}</span>
       <div class="gasq"><div class="nm">${esc(q.x.n)}</div><div class="fm">${esc(q.x.f)}</div></div>
-      <div class="muted" style="text-align:center">${q.round===1 ? '이 가스는 어느 쪽일까요?' : '이 가스는 독성가스일까요?'}</div>
+      <div class="muted" style="text-align:center">${q.round===1 ? '이 가스는 어느 쪽일까요?' : '고압가스 안전관리법 시행규칙의 독성가스에 해당할까요?'}</div>
       <div class="bins" id="sBins"></div>
       <div id="sAfter"></div>
     </div>`));
@@ -550,8 +551,8 @@ function runSort(stage){
       else { x.classList.remove('dim'); x.classList.add('no'); if(window.FX) FX.no(x);
              wrong.push(`${q.x.n}→${b}(정답 ${q.ans})`); }
       const why = q.round===1 ? GAS_BURN_WHY[q.ans]
-        : (q.x.tox ? '허용농도가 5,000[ppm] 이하라 독성가스입니다.' + (q.x.ppm!=null ? ` 허용농도 <b>${q.x.ppm}[ppm]</b>.` : '')
-                   : '독성가스(허용농도 5,000[ppm] 이하)에 들지 않는 비독성가스입니다.');
+        : (q.x.tox ? '시행규칙에 열거된 독성가스입니다. 연소성과는 별개입니다.'
+                   : '법령상 독성가스에 해당하지 않습니다. 질식·화재 등 다른 위험이 없다는 뜻은 아닙니다.');
       $('#sAfter').appendChild(el(`<div>
         <div class="why"><b>${b===q.ans ? '맞았습니다' : '정답은 ' + esc(q.ans)}</b> — ${why}</div>
         <div class="row" style="margin-top:12px"><button class="btn btn-primary" id="sNext">다음 →</button></div>
@@ -577,7 +578,7 @@ function runRange(stage){
   function draw(){
     if(i >= Q.length){
       return gEnd(gameOf('range'), { ok, total:Q.length, wrong,
-        note:'폭발범위가 가장 넓은 것은 <b>아세틸렌 2.5~81[%]</b>, 가장 좁은 것은 <b>브롬화메탄 13.5~14.5[%]</b>입니다. '
+        note:'교재 표에서 범위가 가장 넓은 것은 <b>아세틸렌 2.5~81[%]</b>, 가장 좁은 것은 <b>브롬화메탄 13.5~14.5[%]</b>입니다. '
            + '프로판·부탄처럼 <b>하한이 낮은</b> 가스는 조금만 새도 위험합니다. 📖 배우기 「시험 직전 요점」의 폭발범위 표.' });
     }
     const q = Q[i];
@@ -587,7 +588,7 @@ function runRange(stage){
     stage.appendChild(el(`<div class="card">
       <span class="pill">${i+1} / ${Q.length}</span>
       <div class="gasq"><div class="nm">${esc(q.n)}</div><div class="fm">${esc(q.f)}</div></div>
-      <div class="muted" style="text-align:center">공기 중 폭발범위(하한~상한)는 어느 막대일까요?</div>
+      <div class="muted" style="text-align:center">교재 표에서 이 가스의 범위(하한~상한)는 어느 막대일까요?</div>
       <div id="rOpts" style="margin-top:8px"></div>
       <div id="rAfter"></div>
     </div>`));
@@ -699,9 +700,9 @@ function renderBoard(v){
   v.appendChild(el(`<div class="card">
     <h3>📽️ 수업 슬라이드 (선생님용)</h3>
     <div class="muted">전자칠판·빔프로젝터에 띄우는 화면입니다.
-      요점 → <b>발문</b> → 퀴즈 → 정답을 한 번에 한 단계씩 엽니다.
+      그림과 요점 → 같이 복습하자 → 근거 확인 순으로 열고 단원 끝에 형성평가를 진행합니다.
       요점 속 <b>파란 빈칸</b>은 눌러야 답이 보이니 <b>먼저 물어보고</b> 여세요.
-      그림 속 답이 되는 이름표는 <b>?</b> 로 가려져 있습니다.
+      그림으로 설명한 뒤 <b>같이 복습하자</b>에서 근거를 확인합니다.
       펜·형광펜·타이머·번호 뽑기·가리개가 화면 안에 붙어 있습니다.</div>
   </div>`));
   if(!window.BoardPro || !(window.LESSON||[]).length){
@@ -718,30 +719,6 @@ function renderBoard(v){
 }
 function openBoard(){
   const ALL = window.LESSON || [], U = window.UNITS || [];
-  /* 수업 슬라이드 정답 유출 막기(12-09) — 그림·캡션 글자에 그 장 빈칸({{답}})이 있으면 빈칸을 다 열 때까지 흐림으로 감싼다.
-     띄어쓰기·기호는 빼고 견준다. 발문·퀴즈·해설이 답을 말해도 같다(퀴즈는 문제·보기·해설을 한꺼번에). */
-  var GI_norm = function(x){ return String(x).replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').replace(/[\s·,()\[\]~\-–—→\/:.「」]+/g,''); };
-  var GI_leak = function(txt, pts){
-    var T = GI_norm(txt), re = /\{\{([^}]+)\}\}/g, m, all = (pts||[]).join(' ');
-    while((m = re.exec(all))){ var A = GI_norm(m[1]); if(A && T.indexOf(A) >= 0) return true; }
-    return false;
-  };
-  var GI_QLOCK = function(w){ return '<span class="gi-qlock">🔒 빈칸을 다 열면 '+w+'가 보여요</span>'; };
-  var GI_VW = function(x){ return '<span class="gi-veil">'+x+'</span>'; };
-  var GI_veil = function(s){
-    if(s._giv) return; s._giv = 1;
-    var lk = function(t){ return t != null && t !== '' && GI_leak(t, s.pts); };
-    if(lk(s.cap)) s.cap = GI_VW(s.cap);
-    if(lk(s.ask)) s.ask = GI_QLOCK('발문') + GI_VW(s.ask);
-    if(s.ansq && (lk(s.ansq) || (s.anso||[]).some(lk) || lk(s.anse))){
-      s.ansq = GI_QLOCK('퀴즈') + GI_VW(s.ansq);
-      s.anso = (s.anso||[]).map(GI_VW);
-      if(s.anse) s.anse = GI_VW(s.anse);
-    } else if(!s.ansq && lk(s.anse)) s.anse = GI_VW(s.anse);
-  };
-  var GI_fig = function(h, s){ return (h && GI_leak(String(h).replace(/<[^>]+>/g,' '), s.pts)) ? '<div class="gi-vw"><div class="gi-veil">'+h+'</div></div>' : h; };
-  ALL.forEach(s=>{ GI_veil(s); if(!s._gif){ s._gif = 1; if(s.svg) s.svg = GI_fig(s.svg, s); } });
-
   const menu = U.map(u=>({
     icon:'📘', title:u.name, desc:'슬라이드 ' + u.idx.length + '장',
     run:{ kind:'lesson', deck:u.idx.map(i=>ALL[i]) }
@@ -754,7 +731,7 @@ function openBoard(){
               run:{ kind:'blank' } });
   BoardPro.open({
     title:'📽️ 가스기능사 · 수업 슬라이드',
-    sub:'요점 → <b>발문</b> → 퀴즈 → 정답을 하나씩 엽니다. 화면 어디든 바로 판서됩니다.<br>'
+    sub:'그림으로 설명한 뒤 같이 복습하고, 단원별 형성평가를 엽니다. 화면 어디든 바로 판서됩니다.<br>'
       + '요점 속 <b>파란 빈칸</b>은 눌러야 답이 보입니다.',
     menu: menu
   });
