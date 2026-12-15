@@ -711,14 +711,29 @@ function renderBoard(v){
     return;
   }
   const U = window.UNITS || [];
-  v.appendChild(el(`<div class="card muted">단원 ${U.length}개 · 슬라이드 ${LESSON.length}장</div>`));
+  v.appendChild(el(`<div class="card muted">단원 ${U.length}개 · 설명 ${LESSON.filter(x=>!x.ansq).length}장 · 형성 ${LESSON.filter(x=>x.ansq).length}문항</div>`));
   const b = el('<button class="btn btn-primary" style="width:100%;padding:14px;font-size:16px">'
              + '📽️ 수업 슬라이드 열기 →</button>');
   b.onclick = openBoard;
   v.appendChild(b);
 }
 function openBoard(){
-  const ALL = window.LESSON || [], U = window.UNITS || [];
+  // 확인 문제 전용 원고는 해당 설명 장과 연결한다. BoardPro가 단원별 형성평가에만 표시한다.
+  const source = window.LESSON || [];
+  const ALL = [], U = [];
+  const topics = [[1,4,8],[1,6,7],[2,4,3],[5,6,3],[5,6,11],[10,14,3],[2,5],[10,5,8],[4,5,6],[1,4,6],[2,1,4]];
+  (window.UNITS || []).forEach((unit,k)=>{
+    const raw = unit.idx.map(i=>source[i]);
+    const deck = raw.filter(x=>!x.ansq).map(x=>({...x}));
+    const tests = raw.filter(x=>x.ansq);
+    tests.forEach((q,n)=>{
+      const page = deck[topics[k][n]];
+      const {ansq,anso,ansa,anse} = q;
+      Object.assign(page,{ansq,anso,ansa,anse});
+    });
+    U.push({name:unit.name,idx:deck.map((_,n)=>ALL.length+n)});
+    ALL.push(...deck);
+  });
   const menu = U.map(u=>({
     icon:'📘', title:u.name, desc:'슬라이드 ' + u.idx.length + '장',
     run:{ kind:'lesson', deck:u.idx.map(i=>ALL[i]) }
@@ -756,7 +771,7 @@ function render(view){
 
 $('#hdSub').textContent = CH.length
   ? `배우기 ${CH.length}묶음 · 개념 ${CH.reduce((n,ch)=>n+cards(ch),0)}장 · 그림 ${Object.keys(window.FIGS||{}).length}장 · 게임 ${GAMES.length}종`
-    + ((window.LESSON||[]).length ? ` · 슬라이드 ${LESSON.length}장` : '')
+    + ((window.LESSON||[]).length ? ` · 설명 ${LESSON.filter(x=>!x.ansq).length}장 · 형성 ${LESSON.filter(x=>x.ansq).length}문항` : '')
   : '내용을 불러오지 못했습니다';
 render('learn');
 </script>
