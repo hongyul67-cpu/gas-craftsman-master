@@ -177,16 +177,80 @@
       stage.append(panel);
     }
   }
+  const checks = [
+  [
+    "명판 번호가 보여도 내용물은 알 수 있을까요?",
+    "알 수 없습니다. A에서 읽은 T-04는 모형의 식별 번호입니다. 내용물과 용량 칸은 가려져 있어 각각 확인할 수 없다고 기록합니다."
+  ],
+  [
+    "그림에서 ③과 ④의 역할이 다른 이유를 모양에서 찾아볼까요?",
+    "③은 ①에서 ⑤까지 이어진 선이라 이송을 맡는 배관입니다. ④는 배관에 달린 눈금 원판이라 값을 읽는 압력계입니다."
+  ],
+  [
+    "어떤 확대 자료가 있어야 문자를 확인할 수 있을까요?",
+    "A의 명판 전체가 선명하게 보이는 확대 사진이 필요합니다. 식별 번호와 함께 내용물·용량의 항목 이름과 값, 단위까지 보여야 합니다."
+  ],
+  [
+    "T-31의 명판에서 20 옆에 붙은 단위는 무엇이며 어느 칸에 적을까요?",
+    "V 옆의 20 L입니다. L는 부피의 단위이므로 내용적 칸에 20 L로 적습니다. 내용물 이름은 별도 칸에서 읽습니다."
+  ],
+  [
+    "사진에서 눈금 단위가 안 보이면 어떤 표현이 적절할까요?",
+    "‘사진에서 C의 단위를 확인할 수 없음’이라고 적습니다. 10시 5분의 12 kPa는 C의 보조 기록에서 읽은 값으로 구분하고 A의 값으로 옮기지 않습니다."
+  ],
+  [
+    "10시 5분 P1의 기록을 절대압력으로 바꾸면 몇 kPa인가요?",
+    "701.3 kPa입니다. 같은 시각 P1의 게이지압력 600 kPa에 표에서 정한 대기압 101.3 kPa를 더합니다. P2의 값은 다른 구간의 기록입니다."
+  ],
+  [
+    "부분 글자만으로 종류와 대상이 정해지나요?",
+    "‘…지’만으로는 정할 수 없습니다. 이전 장면의 B 옆에 적힌 ‘금지’와 대상 행동은 그때의 기록입니다. 현재 표지의 전체 문구를 따로 확인합니다."
+  ],
+  [
+    "표지 가에서 금지를 뜻하는 모양과 금지하는 대상을 각각 찾아볼까요?",
+    "원과 사선은 금지라는 종류를 나타냅니다. ‘화기 엄금’ 문구를 함께 읽어야 불씨나 불꽃을 가져오는 행동이 대상임을 알 수 있습니다."
+  ],
+  [
+    "같은 위치의 이전 사진과 현재 사진을 구별할 단서는 무엇인가요?",
+    "두 사진의 촬영 시각이나 순서를 먼저 보고 같은 B 위치를 비교합니다. 앞 사진은 문구가 모두 보이고 다음 사진은 ‘…지’만 보입니다."
+  ],
+  [
+    "오늘 사진 S-1에서 ‘화기’ 두 글자를 관찰한 사실로 적을 수 있을까요?",
+    "적을 수 없습니다. S-1에는 원 테두리 일부와 ‘…엄금’만 보입니다. ‘화기’는 지난주 S-0에서 읽었으므로 오늘 사진의 가려진 부분과 구분합니다."
+  ],
+  [
+    "두 사진에 같은 모양 계기가 있으면 값을 바꾸어 써도 될까요?",
+    "바꾸어 적으면 안 됩니다. T-09의 C 위치는 보여도 단위가 읽히지 않습니다. T-04 기록을 복사하지 말고 T-09의 C 눈금 확대 사진을 요청합니다."
+  ],
+  [
+    "T-41과 T-42에서 구분되는 항목과 아직 비교할 수 없는 항목은 무엇인가요?",
+    "식별 번호는 T-41과 T-42로 다릅니다. T-42의 B 표지는 가려져 있고 C 계기 단위도 보이지 않으므로 T-41과 같은지 비교할 수 없습니다."
+  ]
+];
+  for (const [i, stage] of stages.entries()) {
+    const [question, reason] = checks[i];
+    const label = stage.querySelector('.prompt');
+    const row = label.closest('p') || label;
+    const review = document.createElement('section');
+    review.className = 'lesson-recap';
+    review.innerHTML = '<details><summary>같이 복습하자</summary><p class="prompt"></p><details><summary>근거 보기</summary><p></p></details></details>';
+    review.querySelector('.prompt').textContent = question;
+    review.querySelector('details details p').textContent = reason;
+    row.remove();
+    stage.append(review);
+  }
+  css.textContent += '.lesson-recap{border:1px solid #8dc8bd;border-radius:.7rem;padding:.75rem 1rem;margin:1rem 0;background:#f3fcfa;color:#123942}.lesson-recap summary{cursor:pointer;font-weight:750;line-height:1.7;color:#005c56}.lesson-recap details details{border-top:1px solid #beded8;padding-top:.6rem}.lesson-recap p{font-size:1rem;line-height:1.65;color:#163841}.lesson-recap summary:focus-visible{outline:2px solid #08695e}';
   const params = new URLSearchParams(location.search);
   function mountStage() {
     if (!window.SlideActivity || !box.isConnected) return;
+    box.querySelectorAll('article[hidden] .lesson-recap details[open]').forEach(el => { el.open = false; });
     const stage = stages.find(item => !item.hidden);
     if (!stage || stage.querySelector(':scope > .slide-activity-nav')) return;
     const idx = stages.indexOf(stage), week=+stage.dataset.week;
     const title=stage.querySelector('h3').textContent.trim(), question=stage.querySelector('.prompt').textContent.trim();
     const target = new URL(location.pathname, location.href);
     target.searchParams.set('slide', String(idx+1));target.hash='slides';
-    const source=[...stage.children].filter(e=>!e.matches('h3,small,.slide-activity-nav,.wk-swipe'));
+    const source=stage.classList.contains('wk') ? [stage.querySelector('.wk-ref')] : [...stage.children].filter(e=>!e.matches('h3,small,.slide-activity-nav,.wk-swipe,.lesson-recap'));
     const opened=window.SlideActivity.mount({
       title, source, questions:[question,'원자료에서 짝이 다시 찾을 수 있도록 행·사진 위치 또는 영상 시각을 기록하세요.'],
       items:[{label:'이 주의 짝 실습·인쇄지',url:'handout/class-w'+pad(week)+'.html'},
