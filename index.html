@@ -579,7 +579,7 @@ function runRange(stage){
     if(i >= Q.length){
       return gEnd(gameOf('range'), { ok, total:Q.length, wrong,
         note:'교재 표에서 범위가 가장 넓은 것은 <b>아세틸렌 2.5~81[%]</b>, 가장 좁은 것은 <b>브롬화메탄 13.5~14.5[%]</b>입니다. '
-           + '프로판·부탄처럼 <b>하한이 낮은</b> 가스는 조금만 새도 위험합니다. 📖 배우기 「시험 직전 요점」의 폭발범위 표.' });
+           + '이 게임은 수업 교재 표로 채점합니다. 미국 국립산업안전보건연구원(NIOSH)의 <a href="https://www.cdc.gov/niosh/npg/npgd0008.html" target="_blank" rel="noopener noreferrer">아세틸렌 자료</a>에는 2.5~100%로 나옵니다. 실제 작업에서는 해당 제품의 최신 물질안전보건자료와 사업장 안전 절차를 확인하세요.' });
     }
     const q = Q[i];
     gProg(i, Q.length, `${i+1} / ${Q.length}문항 · 맞힘 ${ok}`);
@@ -588,7 +588,7 @@ function runRange(stage){
     stage.appendChild(el(`<div class="card">
       <span class="pill">${i+1} / ${Q.length}</span>
       <div class="gasq"><div class="nm">${esc(q.n)}</div><div class="fm">${esc(q.f)}</div></div>
-      <div class="muted" style="text-align:center">교재 표에서 이 가스의 범위(하한~상한)는 어느 막대일까요?</div>
+      <div class="muted" style="text-align:center">수업 교재 표에서 이 가스의 폭발범위(하한~상한)는 어느 막대일까요?</div>
       <div id="rOpts" style="margin-top:8px"></div>
       <div id="rAfter"></div>
     </div>`));
@@ -608,9 +608,9 @@ function runRange(stage){
       /* 해설 — 고른 다른 막대가 어느 가스인지도 알려 준다 */
       const others = opts.filter(x=>x!==q).map(x=>`${esc(x.n)} ${fmt(x)}`).join(' · ');
       $('#rAfter').appendChild(el(`<div>
-        <div class="why"><b>${o===q ? '맞았습니다' : '정답은 ' + fmt(q)}</b> — ${esc(q.n)}(${esc(q.f)})의 폭발범위는
-          <b>${fmt(q)}</b>, 범위의 폭은 ${Math.round((q.hi-q.lo)*100)/100}[%]입니다.<br>
-          <span class="muted">나머지 막대 : ${others}</span></div>
+        <div class="why"><b>${o===q ? '맞았습니다' : '정답은 ' + fmt(q)}</b> — ${esc(q.n)}(${esc(q.f)})의 교재 표 기준 폭발범위는
+          <b>${fmt(q)}</b>, 상한과 하한의 차이는 ${q.hi} − ${q.lo} = <b>${Math.round((q.hi-q.lo)*100)/100}%p</b>(퍼센트포인트)입니다.<br>
+          <span class="muted">다른 보기는 ${others}입니다.</span></div>
         <div class="row" style="margin-top:12px"><button class="btn btn-primary" id="rNext">다음 →</button></div>
       </div>`));
       $('#rNext').onclick = ()=>{ i++; draw(); };
