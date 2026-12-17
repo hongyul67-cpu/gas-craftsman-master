@@ -471,7 +471,7 @@ function gEnd(g, o){
   const box = el(`<div class="card">
     <h3>${g.icon} ${esc(g.name)} — 끝!</h3>
     <div class="row" style="margin-top:6px">
-      <span class="pill ${pct>=80?'ok':''}">${esc(o.okLabel||'맞힘')} ${ok} / ${total} ${esc(unit)} · ${pct}점</span>
+      <span class="pill ${pct>=80?'ok':''}">${o.pairGame ? '완성 '+ok+'짝 · 시도 '+total+'회' : '맞힘 '+ok+' / '+total+' '+esc(unit)} · ${pct}점</span>
     </div>
     ${o.note ? `<div class="why">${o.note}</div>` : ''}
     <div id="gRank" style="margin-top:12px"></div>
@@ -677,7 +677,7 @@ function runColor(stage){
         if(ri >= ROUNDS.length){
           const pct = Math.round(PAIRS / tries * 100);
           return setTimeout(()=> gEnd(gameOf('color'), {
-            ok:PAIRS, total:tries, unit:'번 만에', okLabel:PAIRS + '짝을', pct, miss:tries-PAIRS,
+            ok:PAIRS, total:tries, pairGame:true, pct, miss:tries-PAIRS,
             note:'한 번도 헛뒤집지 않으면 ' + PAIRS + '번으로 끝납니다. 시험에 잘 나오는 것 — 공업용 <b>산소 녹색 · 수소 주황색 · 아세틸렌 황색 · LPG 밝은 회색</b>, '
                + '의료용 <b>산소 백색</b>. 📖 배우기 PART 03 「용기의 도색 및 표시」.'
           }), 480);
