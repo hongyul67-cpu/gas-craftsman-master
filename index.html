@@ -676,19 +676,19 @@ function runColor(stage){
         ri++;
         if(ri >= ROUNDS.length){
           const pct = Math.round(PAIRS / tries * 100);
-          return setTimeout(()=> gEnd(gameOf('color'), {
+          return setTimeout(()=> stage.isConnected && gEnd(gameOf('color'), {
             ok:PAIRS, total:tries, pairGame:true, pct, miss:tries-PAIRS,
             note:'한 번도 헛뒤집지 않으면 ' + PAIRS + '번으로 끝납니다. 시험에 잘 나오는 것 — 공업용 <b>산소 녹색 · 수소 주황색 · 아세틸렌 황색 · LPG 밝은 회색</b>, '
                + '의료용 <b>산소 백색</b>. 📖 배우기 PART 03 「용기의 도색 및 표시」.'
           }), 480);
         }
-        setTimeout(newRound, 650);
+        setTimeout(()=>{ if(stage.isConnected) newRound(); }, 650);
       }
     } else {
       lock = true;
       if(window.FX) FX.no(z.btn);
       prog();
-      setTimeout(()=>{ back(a); back(z); open = []; lock = false; }, 820);
+      setTimeout(()=>{ if(!stage.isConnected) return; back(a); back(z); open = []; lock = false; }, 820);
     }
   }
   newRound();
